@@ -64,6 +64,7 @@ export interface Business {
   employees: number;
   activeJobs: number;
   rating: number;
+  logoUrl?: string | null;
   plan: "starter" | "growth" | "enterprise";
   documents: BusinessDocument[];
   notes: AdminNote[];

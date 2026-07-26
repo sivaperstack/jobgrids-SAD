@@ -50,10 +50,16 @@ export default function BusinessDetailsPage() {
     );
   }
 
-  const decide = (approval: Business["approval"]) => {
-    const verb =
-      approval === "approved" ? "approved" : approval === "rejected" ? "rejected" : "flagged";
-    toast.success(`${data.name} ${verb}`);
+  const decide = async (approval: Business["approval"]) => {
+    try {
+      await businessService.updateApproval(id, approval);
+      const verb =
+        approval === "approved" ? "approved" : approval === "rejected" ? "rejected" : "flagged";
+      toast.success(`${data.name} ${verb}`);
+      window.location.reload();
+    } catch (e) {
+      toast.error("Failed to update status");
+    }
   };
 
   return (
@@ -62,17 +68,34 @@ export default function BusinessDetailsPage() {
         <ArrowLeft className="h-4 w-4" /> Back to businesses
       </Button>
 
-      <PageHeader title={data.name} description={`${data.city} · Registered ${formatDate(data.registeredAt)}`}>
-        <Button variant="outline" size="sm" className="gap-1.5" onClick={() => setConfirm("more_info")}>
-          <FileQuestion className="h-4 w-4" /> Request docs
-        </Button>
-        <Button variant="destructive" size="sm" className="gap-1.5" onClick={() => setConfirm("rejected")}>
-          <X className="h-4 w-4" /> Reject
-        </Button>
-        <Button size="sm" className="gap-1.5" onClick={() => setConfirm("approved")}>
-          <Check className="h-4 w-4" /> Approve
-        </Button>
+      <div className="flex items-center gap-4">
+        {data.logoUrl ? (
+          <img src={data.logoUrl} alt={data.name} className="h-16 w-16 rounded-xl object-cover border border-border" />
+        ) : (
+          <div className="flex h-16 w-16 items-center justify-center rounded-xl border border-border bg-muted">
+            <Building2 className="h-8 w-8 text-muted-foreground" />
+          </div>
+        )}
+        <PageHeader title={data.name} description={`${data.city} · Registered ${formatDate(data.registeredAt)}`}>
+        {data.approval !== "approved" ? (
+          <>
+            <Button variant="outline" size="sm" className="gap-1.5" onClick={() => setConfirm("more_info")}>
+              <FileQuestion className="h-4 w-4" /> Request docs
+            </Button>
+            <Button variant="destructive" size="sm" className="gap-1.5" onClick={() => setConfirm("rejected")}>
+              <X className="h-4 w-4" /> Reject
+            </Button>
+            <Button size="sm" className="gap-1.5" onClick={() => setConfirm("approved")}>
+              <Check className="h-4 w-4" /> Approve
+            </Button>
+          </>
+        ) : (
+          <Button variant="destructive" size="sm" className="gap-1.5" onClick={() => setConfirm("rejected")}>
+            <X className="h-4 w-4" /> Inactivate Business
+          </Button>
+        )}
       </PageHeader>
+      </div>
 
       <div className="flex flex-wrap items-center gap-2">
         <StatusBadge value={data.verification} />
@@ -211,10 +234,10 @@ export default function BusinessDetailsPage() {
           confirm === "approved"
             ? "Approve this business?"
             : confirm === "rejected"
-              ? "Reject this business?"
+              ? data.approval === "approved" ? "Inactivate this business?" : "Reject this business?"
               : "Request more documents?"
         }
-        confirmLabel={confirm === "approved" ? "Approve" : confirm === "rejected" ? "Reject" : "Send"}
+        confirmLabel={confirm === "approved" ? "Approve" : confirm === "rejected" ? (data.approval === "approved" ? "Inactivate" : "Reject") : "Send"}
         destructive={confirm === "rejected"}
         onConfirm={() => confirm && decide(confirm)}
       />

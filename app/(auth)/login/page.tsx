@@ -12,6 +12,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
+import axios from "axios";
+
 const schema = z.object({
   email: z.string().email("Enter a valid email address"),
   password: z.string().min(6, "Password must be at least 6 characters"),
@@ -27,16 +29,24 @@ export default function LoginPage() {
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { email: "superadmin@workforce.io", password: "password" },
+    defaultValues: { email: "", password: "" },
   });
 
   const onSubmit = async (values: FormValues) => {
-    await new Promise((r) => setTimeout(r, 700));
-    if (typeof window !== "undefined") {
-      window.localStorage.setItem("access_token", "mock-token");
+    try {
+      const response = await axios.post("/api/auth/login", {
+        identifier: values.email,
+        password: values.password,
+      });
+      
+      if (typeof window !== "undefined") {
+        window.localStorage.setItem("access_token", response.data.access_token);
+      }
+      toast.success("Signed in", { description: `Welcome back, ${values.email}` });
+      router.push("/dashboard");
+    } catch (error: any) {
+      toast.error("Login Failed", { description: error.response?.data?.message || "Invalid credentials" });
     }
-    toast.success("Signed in", { description: `Welcome back, ${values.email}` });
-    router.push("/dashboard");
   };
 
   return (

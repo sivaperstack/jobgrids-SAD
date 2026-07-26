@@ -41,7 +41,16 @@ export function ProfileDropdown() {
         <DropdownMenuSeparator />
         <DropdownMenuItem
           className="text-destructive focus:text-destructive"
-          onClick={() => router.push("/login")}
+          onClick={async () => {
+            try {
+              if (typeof window !== "undefined") {
+                window.localStorage.removeItem("access_token");
+              }
+              await fetch("/api/auth/logout", { method: "POST" });
+            } finally {
+              router.push("/login");
+            }
+          }}
         >
           <LogOut className="h-4 w-4" /> Sign out
         </DropdownMenuItem>
