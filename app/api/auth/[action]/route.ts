@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-
-const BACKEND_URL = "http://localhost:3003/api/v1";
+import { config } from "@/lib/config";
 
 export async function POST(req: NextRequest, props: { params: Promise<{ action: string }> }) {
   const params = await props.params;
@@ -8,7 +7,7 @@ export async function POST(req: NextRequest, props: { params: Promise<{ action: 
 
   if (action === "login") {
     const body = await req.json();
-    const res = await fetch(`${BACKEND_URL}/auth/login`, {
+    const res = await fetch(`${config.backendUrl}/auth/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
@@ -39,7 +38,7 @@ export async function POST(req: NextRequest, props: { params: Promise<{ action: 
       return NextResponse.json({ message: "No refresh token" }, { status: 401 });
     }
 
-    const res = await fetch(`${BACKEND_URL}/auth/refresh`, {
+    const res = await fetch(`${config.backendUrl}/auth/refresh`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ refresh_token: refreshToken }),
@@ -67,7 +66,7 @@ export async function POST(req: NextRequest, props: { params: Promise<{ action: 
     const refreshToken = req.cookies.get("refresh_token")?.value;
     if (refreshToken) {
       // Best effort logout on backend
-      await fetch(`${BACKEND_URL}/auth/logout`, {
+      await fetch(`${config.backendUrl}/auth/logout`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ refresh_token: refreshToken }),
